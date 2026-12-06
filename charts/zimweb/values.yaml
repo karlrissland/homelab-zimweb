@@ -1,0 +1,22 @@
+nfs:
+  server: ""
+  exportPath: ""
+archive:
+  relativePath: ""
+image:
+  repository: ""
+  tag: ""
+  digest: ""
+  pullPolicy: IfNotPresent
+ingress:
+  enabled: false
+  className: ""
+  host: ""
+  tls:
+    secretName: ""
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 2Gi

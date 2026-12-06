@@ -1,0 +1,79 @@
+{{- include "zimweb.validate" . }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "zimweb.fullname" . }}
+  labels:
+    {{- include "zimweb.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "zimweb.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "zimweb.selectorLabels" . | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: zimweb
+          image: {{ include "zimweb.image" . | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          env:
+            - name: ZIMWEB_ARCHIVE_PATH
+              value: {{ printf "/archives/%s" .Values.archive.relativePath | quote }}
+            - name: ZIMWEB_LISTEN
+              value: ":8080"
+            - name: ZIMWEB_MANAGEMENT_LISTEN
+              value: ":8081"
+          ports:
+            - name: reader
+              containerPort: 8080
+            - name: management
+              containerPort: 8081
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: management
+            periodSeconds: 2
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: management
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: management
+            periodSeconds: 5
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: archive
+              mountPath: /archives
+              readOnly: true
+            - name: temporary
+              mountPath: /tmp
+      volumes:
+        - name: archive
+          nfs:
+            server: {{ .Values.nfs.server | quote }}
+            path: {{ .Values.nfs.exportPath | quote }}
+            readOnly: true
+        - name: temporary
+          emptyDir:
+            sizeLimit: 32Mi

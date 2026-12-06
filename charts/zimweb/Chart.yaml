@@ -1,0 +1,6 @@
+apiVersion: v2
+name: zimweb
+description: Anonymous read-only ZIM archive serving through a supervised Kiwix process
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

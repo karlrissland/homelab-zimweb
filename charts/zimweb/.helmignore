@@ -1,0 +1,10 @@
+.git/
+*.zim
+*.tmp
+*.log
+*.secret.yaml
+secrets/
+.kube/
+kubeconfig*
+*.key
+*.crt

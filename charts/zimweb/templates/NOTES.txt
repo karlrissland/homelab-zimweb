@@ -1,0 +1,18 @@
+The archive is mounted read-only at /archives/{{ .Values.archive.relativePath }}.
+The Service exposes anonymous reader traffic on port 8080 only.
+Management port 8081 remains pod-local for health/readiness probes.
+
+{{ if .Values.ingress.enabled -}}
+Open {{ if .Values.ingress.tls.secretName }}https{{ else }}http{{ end }}://{{ .Values.ingress.host }}/
+The operator must supply household DNS, an existing ingress controller, and any
+referenced TLS secret. This chart does not install or configure them.
+{{ else -}}
+Ingress is disabled. Configure an existing controller and household hostname
+before claiming access from household devices outside the cluster.
+{{ end }}
+
+An unavailable archive withdraws readiness but does not fail controller liveness.
+Same-archive restoration may recover automatically. Detected replacement is latched
+until a full application restart. Every pod restart or rollout creates a fresh session
+from current configuration; archive content must remain immutable within an instance.
+Restrict anonymous access to the intended household network.

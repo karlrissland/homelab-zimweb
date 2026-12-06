@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Archive entries</title></head>
+<body>
+<h1>Archive entries</h1>
+{{if .Empty}}<p>No browsable content is available.</p>{{end}}
+{{if .Filtered}}<p>No entries in this window.</p>{{end}}
+<ul>
+{{range .Rows}}
+<li>{{if .Error}}{{.Title}}: {{.Error}}{{else}}<a href="{{.URL}}">{{.Action}}: {{.Title}}</a>{{end}}</li>
+{{end}}
+</ul>
+{{if .Next}}<p><a href="{{.Next}}">Next</a></p>{{end}}
+<p>Use browser Back to return to the previous page.</p>
+</body>
+</html>

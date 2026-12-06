@@ -1,0 +1,11 @@
+SPDX-License-Identifier: GPL-3.0-or-later
+
+The ZIM Web native helper is licensed under the GNU General Public License,
+version 3 or, at your option, any later version. The C++ fixture generator
+in tests/fixtures/generate.cpp uses the same license.
+
+This program is distributed without any warranty, including the implied
+warranties of merchantability or fitness for a particular purpose.
+
+The complete GPL version 3 text is in COPYING in this directory.
+Imported libzim code and the build-only upstream patch retain GPL-2.0-or-later.

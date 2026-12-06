@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["nfs", "archive", "image", "ingress"],
+  "additionalProperties": false,
+  "properties": {
+    "nfs": {
+      "type": "object", "required": ["server", "exportPath"], "additionalProperties": false,
+      "properties": {
+        "server": { "type": "string", "minLength": 1, "pattern": "^\\S+$" },
+        "exportPath": { "type": "string", "pattern": "^/" }
+      }
+    },
+    "archive": {
+      "type": "object", "required": ["relativePath"], "additionalProperties": false,
+      "properties": { "relativePath": { "type": "string", "minLength": 1, "pattern": "^[^/\\\\][^\\\\]*$" } }
+    },
+    "image": {
+      "type": "object", "required": ["repository"], "additionalProperties": false,
+      "properties": {
+        "repository": { "type": "string", "minLength": 1, "pattern": "^[a-z0-9][a-z0-9._:/-]*$" },
+        "tag": { "type": "string", "pattern": "^$|^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$" },
+        "digest": { "type": "string", "pattern": "^$|^sha256:[a-f0-9]{64}$" },
+        "pullPolicy": { "type": "string", "enum": ["Always", "IfNotPresent", "Never"] }
+      },
+      "anyOf": [
+        { "required": ["tag"], "properties": { "tag": { "minLength": 1 } } },
+        { "required": ["digest"], "properties": { "digest": { "minLength": 71 } } }
+      ]
+    },
+    "ingress": {
+      "type": "object", "required": ["enabled"], "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "className": { "type": "string" },
+        "host": { "type": "string", "maxLength": 253, "pattern": "^$|^([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)*[a-z0-9]([a-z0-9-]*[a-z0-9])?$" },
+        "tls": {
+          "type": "object", "additionalProperties": false,
+          "properties": { "secretName": { "type": "string", "maxLength": 253, "pattern": "^$|^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$" } }
+        }
+      },
+      "if": { "properties": { "enabled": { "const": true } } },
+      "then": { "required": ["host"], "properties": { "host": { "minLength": 1 } } }
+    },
+    "resources": { "type": "object" }
+  }
+}
